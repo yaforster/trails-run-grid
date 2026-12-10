@@ -38,4 +38,26 @@ class DownloadStabilityTrackerTest {
 
         assertThat(tracker.observeSnapshots(files)).isEmpty();
     }
+
+    @Test
+    void shouldAcceptAnEmptyInventory_afterThreeConsecutiveObservations() {
+        DownloadStabilityTracker tracker = new DownloadStabilityTracker();
+
+        assertThat(tracker.observeSnapshots(List.of())).isEmpty();
+        assertThat(tracker.observeSnapshots(List.of())).isEmpty();
+        assertThat(tracker.observeSnapshots(List.of())).contains(List.of());
+    }
+
+    @Test
+    void shouldRestartEmptyInventoryWindow_whenADownloadAppears() {
+        DownloadStabilityTracker tracker = new DownloadStabilityTracker();
+        List<DownloadSnapshot> files = List.of(new DownloadSnapshot("invoice.pdf", 42, 100));
+        tracker.observeSnapshots(List.of());
+        tracker.observeSnapshots(List.of());
+
+        assertThat(tracker.observeSnapshots(files)).isEmpty();
+        assertThat(tracker.observeSnapshots(List.of())).isEmpty();
+        assertThat(tracker.observeSnapshots(List.of())).isEmpty();
+        assertThat(tracker.observeSnapshots(List.of())).contains(List.of());
+    }
 }

@@ -23,9 +23,41 @@ import org.openqa.selenium.StaleElementReferenceException;
 import org.mockito.InOrder;
 import org.openqa.selenium.interactions.Interactive;
 import org.openqa.selenium.interactions.Sequence;
+import org.openqa.selenium.JavascriptExecutor;
 
 @SuppressWarnings("unchecked")
 class SeleniumBrowserSessionTest {
+
+    @Test
+    void shouldCompleteDeferredInitialDocumentParsingBeforeReturning() {
+        WebDriver driver = mock(WebDriver.class,
+                withSettings().extraInterfaces(HasDownloads.class, JavascriptExecutor.class));
+        when(((JavascriptExecutor) driver).executeScript("return document.readyState")).thenReturn("interactive");
+
+        new SeleniumBrowserSession(driver, 100, true).completeInitialDocumentParsing();
+
+        verify((JavascriptExecutor) driver).executeScript("return document.readyState");
+    }
+
+    @Test
+    void shouldNotWaitForDocumentParsing_whenNavigationWasNotDeferred() {
+        WebDriver driver = mock(WebDriver.class,
+                withSettings().extraInterfaces(HasDownloads.class, JavascriptExecutor.class));
+
+        new SeleniumBrowserSession(driver, 100).completeInitialDocumentParsing();
+
+        verify((JavascriptExecutor) driver, org.mockito.Mockito.never()).executeScript("return document.readyState");
+    }
+
+    @Test
+    void shouldRelyOnGridSessionCleanup_whenClosingManagedDownloads() {
+        WebDriver driver = mock(WebDriver.class, withSettings().extraInterfaces(HasDownloads.class));
+
+        new SeleniumBrowserSession(driver, 100).closeAndCleanUp();
+
+        verify(driver).quit();
+        verify((HasDownloads) driver, org.mockito.Mockito.never()).deleteDownloadableFiles();
+    }
 
     @Test
     void shouldFindReplacementElement_whenPageReplacesOriginalBeforeClick() {

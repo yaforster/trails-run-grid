@@ -18,6 +18,7 @@ import org.openqa.selenium.OutputType;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Interaction;
 import org.openqa.selenium.interactions.Interactive;
@@ -47,7 +48,11 @@ public class SeleniumBrowserSession implements BrowserSession {
             const proofImage = document.querySelector('main img');
             window.scrollTo(0, (proofImage ? proofImage.offsetTop : 0) + arguments[1]);
             """;
+    private static final Duration DOCUMENT_PARSE_TIMEOUT = Duration.ofMinutes(5);
+    private static final Duration DOCUMENT_PARSE_POLL_INTERVAL = Duration.ofMillis(100);
+    private static final String DOCUMENT_READY_STATE = "return document.readyState";
     private final WebDriver driver;
+    private boolean initialDocumentParsingDeferred;
     private final SeleniumManagedDownloadStore downloads;
     private final SeleniumViewportOperations viewportOperations;
     private final SeleniumElementInteractions elements;
@@ -61,7 +66,12 @@ public class SeleniumBrowserSession implements BrowserSession {
      *            positive upper bound for waiting on stable downloads
      */
     public SeleniumBrowserSession(WebDriver driver, int downloadTimeoutMillis) {
+        this(driver, downloadTimeoutMillis, false);
+    }
+
+    public SeleniumBrowserSession(WebDriver driver, int downloadTimeoutMillis, boolean deferInitialDocumentParsing) {
         this.driver = driver;
+        this.initialDocumentParsingDeferred = deferInitialDocumentParsing;
         this.downloads = new SeleniumManagedDownloadStore(driver, downloadTimeoutMillis);
         this.viewportOperations = new SeleniumViewportOperations(driver);
         this.elements = new SeleniumElementInteractions(driver);
@@ -71,6 +81,22 @@ public class SeleniumBrowserSession implements BrowserSession {
     public void open(String url) {
         driver.navigate()
               .to(url);
+    }
+
+    @Override
+    public void completeInitialDocumentParsing() {
+        if (!initialDocumentParsingDeferred) {
+            return;
+        }
+        WebDriverWait wait = new WebDriverWait(driver, DOCUMENT_PARSE_TIMEOUT);
+        wait.pollingEvery(DOCUMENT_PARSE_POLL_INTERVAL);
+        wait.until(webDriver -> documentIsParsed((JavascriptExecutor) webDriver));
+        initialDocumentParsingDeferred = false;
+    }
+
+    private boolean documentIsParsed(JavascriptExecutor javascript) {
+        Object readyState = javascript.executeScript(DOCUMENT_READY_STATE);
+        return "interactive".equals(readyState) || "complete".equals(readyState);
     }
 
     @Override
@@ -199,6 +225,12 @@ public class SeleniumBrowserSession implements BrowserSession {
     @Override
     public void close() {
         driver.quit();
+    }
+
+    @Override
+    public void closeAndCleanUp() {
+        // Grid removes this managed-download directory when its WebDriver session ends.
+        close();
     }
 
     private JavascriptExecutor javascript() {

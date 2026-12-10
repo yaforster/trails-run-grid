@@ -13,9 +13,11 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.openqa.selenium.MutableCapabilities;
+import org.openqa.selenium.PageLoadStrategy;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeOptions;
+import org.openqa.selenium.remote.CapabilityType;
 import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.remote.LocalFileDetector;
 import org.openqa.selenium.remote.RemoteWebDriver;
@@ -35,18 +37,23 @@ final class GridDriverProvider implements DriverProvider {
 
     @Override
     public Optional<BrowserExecution> createDriver() {
+        return createDriver(false);
+    }
+
+    @Override
+    public Optional<BrowserExecution> createDriver(boolean deferInitialDocumentParsing) {
         String browserDescription = "Selenium Grid " + browser;
-        Supplier<WebDriver> openSession = this::openRemoteSession;
+        Supplier<WebDriver> openSession = () -> openRemoteSession(deferInitialDocumentParsing);
         Consumer<WebDriver> initializeSession = this::configureFileUploads;
         int downloadTimeoutMillis = properties.fileDownloadTimeoutMillis();
         PdfBoxDocumentExecution documents = new PdfBoxDocumentExecution();
         return BrowserExecutionFactory.createWithDefaultBrowserSession(browserDescription, openSession,
-                initializeSession, downloadTimeoutMillis, documents);
+                initializeSession, downloadTimeoutMillis, documents, deferInitialDocumentParsing);
     }
 
-    private RemoteWebDriver openRemoteSession() {
+    private RemoteWebDriver openRemoteSession(boolean deferInitialDocumentParsing) {
         URL endpoint = gridEndpoint();
-        MutableCapabilities options = browserOptions();
+        MutableCapabilities options = browserCapabilities(browser, deferInitialDocumentParsing);
         return sessions.create(browser, endpoint, options);
     }
 
@@ -69,25 +76,29 @@ final class GridDriverProvider implements DriverProvider {
         }
     }
 
-    private MutableCapabilities browserOptions() {
+    static MutableCapabilities browserCapabilities(Browser browser) {
+        return browserCapabilities(browser, false);
+    }
+
+    static MutableCapabilities browserCapabilities(Browser browser, boolean deferInitialDocumentParsing) {
         return switch (browser) {
-            case CHROME -> chromeOptions();
-            case EDGE -> edgeOptions();
-            case FIREFOX -> firefoxOptions();
+            case CHROME -> chromeOptions(deferInitialDocumentParsing);
+            case EDGE -> edgeOptions(deferInitialDocumentParsing);
+            case FIREFOX -> firefoxOptions(deferInitialDocumentParsing);
         };
     }
 
-    private ChromeOptions chromeOptions() {
+    private static ChromeOptions chromeOptions(boolean deferInitialDocumentParsing) {
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--headless=new", "--start-maximized");
         List<String> excludedSwitches = List.of("enable-automation");
         options.setExperimentalOption("excludeSwitches", excludedSwitches);
         Map<String, Object> preferences = unattendedChromePreferences();
         options.setExperimentalOption("prefs", preferences);
-        return enableManagedDownloads(options);
+        return configureBrowserSession(options, deferInitialDocumentParsing);
     }
 
-    private Map<String, Object> unattendedChromePreferences() {
+    private static Map<String, Object> unattendedChromePreferences() {
         // Save PDFs instead of opening the built-in viewer, and prevent download or
         // password prompts from blocking a test that runs without a person present.
         Map.Entry<String, Object> saveDownloadsToGridDirectory = Map.entry("download.default_directory",
@@ -101,19 +112,22 @@ final class GridDriverProvider implements DriverProvider {
                 savePdfsAsDownloads, disableCredentialService, disablePasswordManager);
     }
 
-    private EdgeOptions edgeOptions() {
+    private static EdgeOptions edgeOptions(boolean deferInitialDocumentParsing) {
         EdgeOptions options = new EdgeOptions();
         options.addArguments("--headless=new", "--remote-allow-origins=*");
-        return enableManagedDownloads(options);
+        return configureBrowserSession(options, deferInitialDocumentParsing);
     }
 
-    private FirefoxOptions firefoxOptions() {
+    private static FirefoxOptions firefoxOptions(boolean deferInitialDocumentParsing) {
         FirefoxOptions options = new FirefoxOptions();
         options.addArguments("--headless", "--allow-elevated-browser");
-        return enableManagedDownloads(options);
+        return configureBrowserSession(options, deferInitialDocumentParsing);
     }
 
-    private <T extends MutableCapabilities> T enableManagedDownloads(T options) {
+    private static <T extends MutableCapabilities> T configureBrowserSession(T options,
+            boolean deferInitialDocumentParsing) {
+        PageLoadStrategy loadStrategy = deferInitialDocumentParsing ? PageLoadStrategy.NONE : PageLoadStrategy.EAGER;
+        options.setCapability(CapabilityType.PAGE_LOAD_STRATEGY, loadStrategy.toString());
         // Grid keeps downloads on its remote machine and exposes them for retrieval by Trails.
         options.setCapability("se:downloadsEnabled", true);
         return options;

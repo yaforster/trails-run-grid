@@ -14,8 +14,10 @@ import java.util.Optional;
 final class DownloadStabilityTracker {
 
     private static final int REQUIRED_STABLE_POLLS = 3;
+    private static final int REQUIRED_EMPTY_POLLS = 3;
     private List<DownloadSnapshot> previousSnapshots = Collections.emptyList();
     private int consecutiveStablePolls;
+    private int consecutiveEmptyPolls;
 
     Optional<List<DownloadSnapshot>> observe(List<HasDownloads.DownloadedFile> files) {
         Comparator<DownloadSnapshot> byFileName = Comparator.comparing(DownloadSnapshot::name);
@@ -32,10 +34,20 @@ final class DownloadStabilityTracker {
 
     Optional<List<DownloadSnapshot>> observeSnapshots(List<DownloadSnapshot> artifacts) {
         if (artifacts.isEmpty()) {
-            previousSnapshots = Collections.emptyList();
-            consecutiveStablePolls = 0;
-            return Optional.empty();
+            return observeEmptyInventory();
         }
+        consecutiveEmptyPolls = 0;
+        return observeAvailableDownloads(artifacts);
+    }
+
+    private Optional<List<DownloadSnapshot>> observeEmptyInventory() {
+        previousSnapshots = Collections.emptyList();
+        consecutiveStablePolls = 0;
+        consecutiveEmptyPolls++;
+        return consecutiveEmptyPolls >= REQUIRED_EMPTY_POLLS ? Optional.of(Collections.emptyList()) : Optional.empty();
+    }
+
+    private Optional<List<DownloadSnapshot>> observeAvailableDownloads(List<DownloadSnapshot> artifacts) {
         // A listed file may still be growing. Accept it only after its name, size and
         // modification time stay unchanged across three consecutive observations.
         consecutiveStablePolls = artifacts.equals(previousSnapshots) ? consecutiveStablePolls + 1 : 1;

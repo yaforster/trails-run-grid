@@ -50,14 +50,14 @@ final class SeleniumElementInteractions {
 
     String click(Locator locator) {
         return withCurrentElement(locator, element -> {
-            WebElement control = resolveUsableControl(element);
+            ResolvedControl control = resolveUsableControl(element);
             return clickControl(control);
         });
     }
 
     String type(Locator locator, String value, boolean clearBeforeTyping, long delayAfterClearMillis) {
         return withCurrentElement(locator, element -> {
-            WebElement control = resolveUsableControl(element);
+            ResolvedControl control = resolveUsableControl(element);
             prepareInput(control, clearBeforeTyping, delayAfterClearMillis);
             return enterText(control, value);
         });
@@ -94,25 +94,26 @@ final class SeleniumElementInteractions {
         }
     }
 
-    private String clickControl(WebElement control) {
-        String description = describeElement(control);
-        control.click();
-        return description;
+    private String clickControl(ResolvedControl control) {
+        control.element()
+               .click();
+        return control.tagName();
     }
 
-    private void prepareInput(WebElement control, boolean clearBeforeTyping, long delayAfterClearMillis) {
+    private void prepareInput(ResolvedControl control, boolean clearBeforeTyping, long delayAfterClearMillis) {
         if (clearBeforeTyping) {
-            control.clear();
+            control.element()
+                   .clear();
             // Some pages react to clearing by updating the input. Respect the action's
             // configured pause before sending the replacement text.
             waitForInputToSettle(delayAfterClearMillis);
         }
     }
 
-    private String enterText(WebElement control, String value) {
-        String description = describeElement(control);
-        control.sendKeys(value);
-        return description;
+    private String enterText(ResolvedControl control, String value) {
+        control.element()
+               .sendKeys(value);
+        return control.tagName();
     }
 
     private String selectVisibleOption(WebElement element, String label) {
@@ -120,7 +121,7 @@ final class SeleniumElementInteractions {
         if ("select".equalsIgnoreCase(tagName)) {
             Select select = new Select(element);
             select.selectByVisibleText(label);
-            return describeElement(element);
+            return tagName;
         }
         AriaComboboxSelect combobox = new AriaComboboxSelect(driver);
         return combobox.select(element, label);
@@ -156,19 +157,26 @@ final class SeleniumElementInteractions {
         };
     }
 
-    private WebElement resolveUsableControl(WebElement element) {
-        if (isUsable(element) && isRecognizedControl(element)) {
-            return element;
+    private ResolvedControl resolveUsableControl(WebElement element) {
+        String tagName = null;
+        if (isUsable(element)) {
+            tagName = element.getTagName();
+            if (isRecognizedControl(element, tagName)) {
+                return new ResolvedControl(element, describeTagName(tagName));
+            }
         }
-        return element.findElements(CHILD_CONTROLS)
-                      .stream()
-                      .filter(this::isUsable)
-                      .findFirst()
-                      .orElse(element);
+        Optional<WebElement> childControl = element.findElements(CHILD_CONTROLS)
+                                                   .stream()
+                                                   .filter(this::isUsable)
+                                                   .findFirst();
+        if (childControl.isPresent()) {
+            WebElement child = childControl.get();
+            return new ResolvedControl(child, describeElement(child));
+        }
+        return new ResolvedControl(element, tagName == null ? describeElement(element) : tagName);
     }
 
-    private boolean isRecognizedControl(WebElement element) {
-        String tagName = element.getTagName();
+    private boolean isRecognizedControl(WebElement element, String tagName) {
         String normalizedTagName = tagName.toLowerCase(Locale.ROOT);
         if (NATIVE_CONTROL_TAGS.contains(normalizedTagName)) {
             return true;
@@ -186,8 +194,14 @@ final class SeleniumElementInteractions {
     }
 
     private String describeElement(WebElement element) {
-        String tagName = element.getTagName();
+        return describeTagName(element.getTagName());
+    }
+
+    private String describeTagName(String tagName) {
         return StringUtils.isBlank(tagName) ? "Element" : tagName;
+    }
+
+    private record ResolvedControl(WebElement element, String tagName) {
     }
 
     private void waitForInputToSettle(long delayMillis) {

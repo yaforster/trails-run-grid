@@ -43,8 +43,8 @@ final class SeleniumDownloadCollector {
     }
 
     private List<DownloadSnapshot> waitForStableDownloads() {
-        // Selenium keeps polling while the callback returns null; an empty list would
-        // finish the wait before the browser has completed its downloads.
+        // Keep polling briefly for downloads that have just started, then accept a
+        // consistently empty inventory instead of spending the full timeout on no-file paths.
         Duration timeout = Duration.ofMillis(timeoutMillis);
         Duration pollingInterval = Duration.ofMillis(100);
         WebDriverWait wait = new WebDriverWait(driver, timeout);

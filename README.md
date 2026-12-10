@@ -8,6 +8,10 @@ The adapter runs Chrome, Edge, and Firefox through Selenium Grid, enables manage
 to Trails document results, and contributes the configured download timeout to `/api/capabilities`. Remote session
 creation has explicit, bounded retry and per-browser admission limits. Failed session initialization closes any
 partially created driver and makes that browser unavailable for the current test set.
+Grid removes managed downloads when a WebDriver session ends, so cleanup needs no separate delete request. Sessions
+use eager page loading; when a path starts with an explicit wait, navigation can overlap that wait and parsing is
+confirmed before its screenshot. Empty download inventories are accepted after three 100 ms polls; listed files must
+still have stable metadata before transfer. Add explicit waits when actions depend on late-loading page resources.
 
 ## Customer wrapper
 
@@ -39,6 +43,7 @@ limits must be positive. `session-max-attempts` defaults to one, so no browser a
 ## Download diagnostics
 
 Suppressed download storage, transfer/read, and cleanup exceptions are logged at WARN with their causes. Collection
-timeouts are logged at DEBUG because a session may legitimately have no downloads. Enable DEBUG for
+timeouts are logged at DEBUG because a session may legitimately have no downloads. Listed files require three stable
+metadata observations before transfer. Enable DEBUG for
 `io.github.yaforster.trails.adapter.seleniumgrid.browser.download.SeleniumDownloadCollector` to diagnose these timeouts.
 Expected missing elements and stale-element retries remain quiet.

@@ -39,9 +39,17 @@ public final class BrowserExecutionFactory {
     public static Optional<BrowserExecution> createWithDefaultBrowserSession(String sessionDescription,
             Supplier<? extends WebDriver> driverFactory, Consumer<? super WebDriver> initializer,
             int downloadTimeoutMillis, DocumentExecution documents) {
+        return createWithDefaultBrowserSession(sessionDescription, driverFactory, initializer, downloadTimeoutMillis,
+                documents, false);
+    }
+
+    public static Optional<BrowserExecution> createWithDefaultBrowserSession(String sessionDescription,
+            Supplier<? extends WebDriver> driverFactory, Consumer<? super WebDriver> initializer,
+            int downloadTimeoutMillis, DocumentExecution documents, boolean deferInitialDocumentParsing) {
         try {
             WebDriver driver = driverFactory.get();
-            BrowserExecution execution = initializeExecution(driver, initializer, downloadTimeoutMillis, documents);
+            BrowserExecution execution = initializeExecution(driver, initializer, downloadTimeoutMillis, documents,
+                    deferInitialDocumentParsing);
             return Optional.of(execution);
         } catch (RuntimeException exception) {
             String failureType = exception.getClass()
@@ -52,10 +60,11 @@ public final class BrowserExecutionFactory {
     }
 
     private static BrowserExecution initializeExecution(WebDriver driver, Consumer<? super WebDriver> initializer,
-            int downloadTimeoutMillis, DocumentExecution documents) {
+            int downloadTimeoutMillis, DocumentExecution documents, boolean deferInitialDocumentParsing) {
         try {
             initializer.accept(driver);
-            BrowserSession browser = new SeleniumBrowserSession(driver, downloadTimeoutMillis);
+            BrowserSession browser = new SeleniumBrowserSession(driver, downloadTimeoutMillis,
+                    deferInitialDocumentParsing);
             return new BrowserExecution(browser, documents);
         } catch (RuntimeException initializationFailure) {
             closeIncompleteSession(driver, initializationFailure);
