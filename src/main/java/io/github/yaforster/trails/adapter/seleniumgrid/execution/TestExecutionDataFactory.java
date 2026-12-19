@@ -110,9 +110,14 @@ public final class TestExecutionDataFactory {
         // A remote browser's localhost points to its own machine. Replace only the
         // origin and preserve encoded path, query and fragment from the persisted URL.
         String replacementOrigin = base.getScheme() + "://" + base.getRawAuthority();
-        String stagePath = stageUri.getRawPath() == null ? "" : stageUri.getRawPath();
-        String stageQuery = stageUri.getRawQuery() == null ? "" : "?" + stageUri.getRawQuery();
-        String stageFragment = stageUri.getRawFragment() == null ? "" : "#" + stageUri.getRawFragment();
+        String stagePath = Optional.ofNullable(stageUri.getRawPath())
+                                   .orElse("");
+        String stageQuery = Optional.ofNullable(stageUri.getRawQuery())
+                                    .map(query -> "?" + query)
+                                    .orElse("");
+        String stageFragment = Optional.ofNullable(stageUri.getRawFragment())
+                                       .map(fragment -> "#" + fragment)
+                                       .orElse("");
         String stageLocation = stagePath + stageQuery + stageFragment;
         URI browserOrigin = URI.create(replacementOrigin);
         return browserOrigin.resolve(stageLocation);

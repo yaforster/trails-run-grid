@@ -158,11 +158,13 @@ final class SeleniumElementInteractions {
     }
 
     private ResolvedControl resolveUsableControl(WebElement element) {
-        String tagName = null;
+        Optional<String> tagName = Optional.empty();
         if (isUsable(element)) {
-            tagName = element.getTagName();
-            if (isRecognizedControl(element, tagName)) {
-                return new ResolvedControl(element, describeTagName(tagName));
+            String currentTagName = element.getTagName();
+            tagName = Optional.ofNullable(currentTagName);
+            if (tagName.isPresent() && isRecognizedControl(element, currentTagName)) {
+                String description = describeTagName(currentTagName);
+                return new ResolvedControl(element, description);
             }
         }
         Optional<WebElement> childControl = element.findElements(CHILD_CONTROLS)
@@ -171,9 +173,11 @@ final class SeleniumElementInteractions {
                                                    .findFirst();
         if (childControl.isPresent()) {
             WebElement child = childControl.get();
-            return new ResolvedControl(child, describeElement(child));
+            String description = describeElement(child);
+            return new ResolvedControl(child, description);
         }
-        return new ResolvedControl(element, tagName == null ? describeElement(element) : tagName);
+        String description = tagName.orElseGet(() -> describeElement(element));
+        return new ResolvedControl(element, description);
     }
 
     private boolean isRecognizedControl(WebElement element, String tagName) {

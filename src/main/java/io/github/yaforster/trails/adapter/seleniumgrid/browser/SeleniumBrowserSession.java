@@ -103,7 +103,8 @@ public class SeleniumBrowserSession implements BrowserSession {
 
     @Override
     public String captureScreenshot() {
-        return ((TakesScreenshot) driver).getScreenshotAs(OutputType.BASE64);
+        TakesScreenshot screenshotDriver = (TakesScreenshot) driver;
+        return screenshotDriver.getScreenshotAs(OutputType.BASE64);
     }
 
     @Override
