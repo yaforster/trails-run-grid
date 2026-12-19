@@ -1,10 +1,13 @@
 package io.github.yaforster.trails.adapter.seleniumgrid.browser;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import io.github.yaforster.trails.core.test.action.element.Locator;
 import io.github.yaforster.trails.core.test.action.element.LocatorType;
-import java.lang.reflect.Proxy;
-import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -13,45 +16,36 @@ import org.openqa.selenium.WebElement;
 class SeleniumElementInteractionsTest {
 
     @Test
-    void clickReadsControlTagOnlyOnce() {
-        AtomicInteger tagReads = new AtomicInteger();
-        WebElement element = fakeButton(tagReads);
-        WebDriver driver = fakeDriver(element);
+    @DisplayName("Click returns the control tag")
+    void shouldReturnTheControlTagWhenClicking() {
+        WebElement element = mock();
+        WebDriver driver = mock();
+        when(element.isDisplayed()).thenReturn(true);
+        when(element.isEnabled()).thenReturn(true);
+        when(element.getTagName()).thenReturn("button");
+        when(driver.findElement(By.cssSelector("#submit"))).thenReturn(element);
         SeleniumElementInteractions interactions = new SeleniumElementInteractions(driver);
+        Locator locator = new Locator(LocatorType.CSS, "#submit");
 
-        String elementDescription = interactions.click(cssLocator());
+        String elementDescription = interactions.click(locator);
 
-        assertEquals("button", elementDescription);
-        assertEquals(1, tagReads.get());
+        assertThat(elementDescription).isEqualTo("button");
     }
 
-    private WebElement fakeButton(AtomicInteger tagReads) {
-        return proxy(WebElement.class, (method, arguments) -> switch (method) {
-            case "isDisplayed", "isEnabled" -> true;
-            case "getTagName" -> {
-                tagReads.incrementAndGet();
-                yield "button";
-            }
-            default -> null;
-        });
-    }
+    @Test
+    @DisplayName("Click reads the control tag only once")
+    void shouldReadTheControlTagOnlyOnceWhenClicking() {
+        WebElement element = mock();
+        WebDriver driver = mock();
+        when(element.isDisplayed()).thenReturn(true);
+        when(element.isEnabled()).thenReturn(true);
+        when(element.getTagName()).thenReturn("button");
+        when(driver.findElement(By.cssSelector("#submit"))).thenReturn(element);
+        SeleniumElementInteractions interactions = new SeleniumElementInteractions(driver);
+        Locator locator = new Locator(LocatorType.CSS, "#submit");
 
-    private WebDriver fakeDriver(WebElement element) {
-        return proxy(WebDriver.class, (method, arguments) -> method.equals("findElement") ? element : null);
-    }
+        interactions.click(locator);
 
-    @SuppressWarnings("unchecked")
-    private <T> T proxy(Class<T> type, FakeMethod method) {
-        return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
-                (_, invokedMethod, arguments) -> method.invoke(invokedMethod.getName(), arguments));
-    }
-
-    private Locator cssLocator() {
-        return new Locator(LocatorType.CSS, "#submit");
-    }
-
-    @FunctionalInterface
-    private interface FakeMethod {
-        Object invoke(String method, Object[] arguments);
+        verify(element, times(1)).getTagName();
     }
 }

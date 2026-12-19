@@ -3,11 +3,13 @@ package io.github.yaforster.trails.adapter.seleniumgrid.browser.download;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class DownloadStabilityTrackerTest {
 
     @Test
+    @DisplayName("Accept downloads when three consecutive observations are unchanged")
     void shouldAcceptDownloads_whenThreeConsecutiveObservationsAreUnchanged() {
         DownloadStabilityTracker tracker = new DownloadStabilityTracker();
         List<DownloadSnapshot> files = List.of(new DownloadSnapshot("invoice.pdf", 42, 100));
@@ -18,6 +20,7 @@ class DownloadStabilityTrackerTest {
     }
 
     @Test
+    @DisplayName("Restart stability window when file size changes")
     void shouldRestartStabilityWindow_whenFileSizeChanges() {
         DownloadStabilityTracker tracker = new DownloadStabilityTracker();
         List<DownloadSnapshot> initial = List.of(new DownloadSnapshot("invoice.pdf", 42, 100));
@@ -29,6 +32,7 @@ class DownloadStabilityTrackerTest {
     }
 
     @Test
+    @DisplayName("Restart stability window when downloads disappear")
     void shouldRestartStabilityWindow_whenDownloadsDisappear() {
         DownloadStabilityTracker tracker = new DownloadStabilityTracker();
         List<DownloadSnapshot> files = List.of(new DownloadSnapshot("invoice.pdf", 42, 100));
@@ -40,16 +44,27 @@ class DownloadStabilityTrackerTest {
     }
 
     @Test
-    void shouldAcceptAnEmptyInventory_afterThreeConsecutiveObservations() {
+    @DisplayName("Accept an empty inventory on the third observation")
+    void shouldAcceptAnEmptyInventoryOnTheThirdObservation() {
         DownloadStabilityTracker tracker = new DownloadStabilityTracker();
+        tracker.observeSnapshots(List.of());
+        tracker.observeSnapshots(List.of());
 
-        assertThat(tracker.observeSnapshots(List.of())).isEmpty();
-        assertThat(tracker.observeSnapshots(List.of())).isEmpty();
         assertThat(tracker.observeSnapshots(List.of())).contains(List.of());
     }
 
     @Test
-    void shouldRestartEmptyInventoryWindow_whenADownloadAppears() {
+    @DisplayName("Keep the first two empty observations pending")
+    void shouldKeepEmptyInventoryPendingBeforeThirdObservation() {
+        DownloadStabilityTracker tracker = new DownloadStabilityTracker();
+        tracker.observeSnapshots(List.of());
+
+        assertThat(tracker.observeSnapshots(List.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Restart the empty window when a download appears")
+    void shouldRestartEmptyInventoryWindowWhenDownloadAppears() {
         DownloadStabilityTracker tracker = new DownloadStabilityTracker();
         List<DownloadSnapshot> files = List.of(new DownloadSnapshot("invoice.pdf", 42, 100));
         tracker.observeSnapshots(List.of());
@@ -58,6 +73,7 @@ class DownloadStabilityTrackerTest {
         assertThat(tracker.observeSnapshots(files)).isEmpty();
         assertThat(tracker.observeSnapshots(List.of())).isEmpty();
         assertThat(tracker.observeSnapshots(List.of())).isEmpty();
+
         assertThat(tracker.observeSnapshots(List.of())).contains(List.of());
     }
 }

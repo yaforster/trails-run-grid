@@ -11,6 +11,7 @@ import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDime
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportResizeOutcome;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
@@ -19,6 +20,7 @@ import org.openqa.selenium.WebDriver;
 class SeleniumViewportResizerTest {
 
     @Test
+    @DisplayName("Retain initial measurement when resize and diagnostic measurement fail")
     void shouldRetainInitialMeasurement_whenResizeAndDiagnosticMeasurementFail() {
         WebDriver driver = mock(WebDriver.class, withSettings().extraInterfaces(JavascriptExecutor.class));
         WebDriver.Options options = mock();
@@ -42,6 +44,7 @@ class SeleniumViewportResizerTest {
     }
 
     @Test
+    @DisplayName("Compensate for window frame when resizing the visible page")
     void shouldCompensateForWindowFrame_whenResizingTheVisiblePage() {
         WebDriver driver = mock(WebDriver.class, withSettings().extraInterfaces(JavascriptExecutor.class));
         WebDriver.Options options = mock();
@@ -58,6 +61,7 @@ class SeleniumViewportResizerTest {
     }
 
     @Test
+    @DisplayName("Report measured size when browser does not reach requested size")
     void shouldReportMeasuredSize_whenBrowserDoesNotReachRequestedSize() {
         WebDriver driver = mock(WebDriver.class, withSettings().extraInterfaces(JavascriptExecutor.class));
         WebDriver.Options options = mock();

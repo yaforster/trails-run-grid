@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.yaforster.trails.core.test.Browser;
 import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -15,16 +16,26 @@ class GridDriverProviderTest {
 
     @ParameterizedTest
     @EnumSource(Browser.class)
-    void shouldUseEagerNavigationAndManagedDownloadsForEveryBrowser(Browser browser) {
+    @DisplayName("Every browser enables managed downloads")
+    void shouldEnableManagedDownloadsForEveryBrowser(Browser browser) {
         Capabilities capabilities = GridDriverProvider.browserCapabilities(browser);
 
         assertThat(capabilities.getCapability("se:downloadsEnabled")).isEqualTo(true);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Browser.class)
+    @DisplayName("Every browser uses eager navigation by default")
+    void shouldUseEagerNavigationByDefaultForEveryBrowser(Browser browser) {
+        Capabilities capabilities = GridDriverProvider.browserCapabilities(browser);
+
         assertThat(capabilities.getCapability(CapabilityType.PAGE_LOAD_STRATEGY)).isEqualTo(
                 PageLoadStrategy.EAGER.toString());
     }
 
     @ParameterizedTest
     @EnumSource(Browser.class)
+    @DisplayName("Defer navigation until the first configured wait when requested")
     void shouldDeferNavigationUntilTheFirstConfiguredWait_whenRequested(Browser browser) {
         Capabilities capabilities = GridDriverProvider.browserCapabilities(browser, true);
 
@@ -33,6 +44,7 @@ class GridDriverProviderTest {
     }
 
     @Test
+    @DisplayName("Save PDF without prompts when opening Chrome")
     void shouldSavePdfWithoutPrompts_whenOpeningChrome() {
         Capabilities capabilities = GridDriverProvider.browserCapabilities(Browser.CHROME);
         Map<?, ?> chromeOptions = (Map<?, ?>) capabilities.getCapability("goog:chromeOptions");

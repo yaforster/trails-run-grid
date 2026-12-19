@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
@@ -15,6 +16,7 @@ import org.openqa.selenium.WebElement;
 class AriaComboboxSelectTest {
 
     @Test
+    @DisplayName("Select visible matching option when hidden duplicate exists")
     void shouldSelectVisibleMatchingOption_whenHiddenDuplicateExists() {
         WebDriver driver = mock();
         WebElement combobox = mock();
@@ -31,6 +33,7 @@ class AriaComboboxSelectTest {
     }
 
     @Test
+    @DisplayName("Reject unsupported control when element is not a combobox")
     void shouldRejectUnsupportedControl_whenElementIsNotACombobox() {
         WebDriver driver = mock();
         WebElement element = mock();
