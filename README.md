@@ -28,12 +28,11 @@ Import `trails-bom`, then add `trails-sdk`, exactly one persistence adapter, and
 trails:
   adapter:
     selenium-grid:
-      grid-url: http://selenium-hub:4444
-      # Required when persisted localhost stage URLs must resolve within the Grid network.
-      browser-base-url: http://trails-wrapper:8080
-      file-download-timeout: 30s
-      session-max-attempts: 1
-      maximum-concurrent-sessions: 10
+      grid-url: http://selenium-hub:4444  # Required Grid endpoint
+      # browser-base-url: http://trails-wrapper:8080  # Replaces loopback stage hosts
+      file-download-timeout: 30s        # Maximum wait for downloads
+      session-max-attempts: 1           # Session creation attempts
+      maximum-concurrent-sessions: 10   # In-flight creation calls per browser
 ```
 
 `grid-url` is required and must be an absolute HTTP(S) URI. `browser-base-url`, when set, replaces only a persisted
@@ -44,6 +43,16 @@ limits must be positive. `session-max-attempts` defaults to one, so no browser a
 
 Suppressed download storage, transfer/read, and cleanup exceptions are logged at WARN with their causes. Collection
 timeouts are logged at DEBUG because a session may legitimately have no downloads. Listed files require three stable
-metadata observations before transfer. Enable DEBUG for
-`io.github.yaforster.trails.adapter.seleniumgrid.browser.download.SeleniumDownloadCollector` to diagnose these timeouts.
+metadata observations before transfer. Enable DEBUG for the collector to diagnose these timeouts.
 Expected missing elements and stale-element retries remain quiet.
+
+```yaml
+logging:
+  level:
+    io.github.yaforster.trails.adapter.seleniumgrid.browser.download.SeleniumDownloadCollector: DEBUG
+```
+
+## Execution timing
+
+The SDK's `io.github.yaforster.trails.core.timing.ExecutionTiming` logger includes Grid session shutdown.
+Set it to DEBUG for individual operations as shown in the SDK README.

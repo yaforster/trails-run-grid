@@ -12,6 +12,8 @@ import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDime
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportResizeOutcome;
 import io.github.yaforster.trails.core.test.action.element.ElementValueSource;
 import io.github.yaforster.trails.core.test.action.element.Locator;
+import io.github.yaforster.trails.core.timing.ExecutionTiming;
+import io.github.yaforster.trails.core.timing.TimedOperation;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Cookie;
 import org.openqa.selenium.OutputType;
@@ -224,7 +226,7 @@ public class SeleniumBrowserSession implements BrowserSession {
 
     @Override
     public void close() {
-        driver.quit();
+        ExecutionTiming.measure(TimedOperation.BROWSER_QUIT, driver::quit);
     }
 
     @Override
