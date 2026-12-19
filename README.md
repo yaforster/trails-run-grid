@@ -56,3 +56,5 @@ logging:
 
 The SDK's `io.github.yaforster.trails.core.timing.ExecutionTiming` logger includes Grid session shutdown.
 Set it to DEBUG for individual operations as shown in the SDK README.
+Grid adapter logs emitted during execution inherit the SDK's MDC fields. Configure the wrapper's log pattern as shown
+in the SDK README to display them. Grid server logs remain separate.
