@@ -1,11 +1,11 @@
 package io.github.yaforster.trails.adapter.seleniumgrid.browser;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.withSettings;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.withSettings;
 
 import io.github.yaforster.trails.core.test.action.browser.ViewportCoordinates;
 import io.github.yaforster.trails.core.test.action.element.Locator;
@@ -18,15 +18,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
-import org.openqa.selenium.HasDownloads;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.StaleElementReferenceException;
 import org.mockito.InOrder;
+import org.openqa.selenium.By;
+import org.openqa.selenium.HasDownloads;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Interactive;
 import org.openqa.selenium.interactions.Sequence;
-import org.openqa.selenium.JavascriptExecutor;
 
 @SuppressWarnings("unchecked")
 class SeleniumBrowserSessionTest {
@@ -80,9 +80,8 @@ class SeleniumBrowserSessionTest {
         WebDriver driver = mock(WebDriver.class, withSettings().extraInterfaces(HasDownloads.class));
         WebElement replacement = mock();
         when(driver.findElement(By.cssSelector("#save")))
-                                                         .thenThrow(
-                                                                 new StaleElementReferenceException("Page refreshed"))
-                                                         .thenReturn(replacement);
+                .thenThrow(new StaleElementReferenceException("Page refreshed"))
+                .thenReturn(replacement);
         when(replacement.isDisplayed()).thenReturn(true);
         when(replacement.isEnabled()).thenReturn(true);
         when(replacement.getTagName()).thenReturn("button");
@@ -105,10 +104,8 @@ class SeleniumBrowserSessionTest {
         new SeleniumBrowserSession(driver, 100).type(new Locator(LocatorType.CSS, "#name"), "Ada", true, 0);
 
         InOrder inputActions = inOrder(input);
-        inputActions.verify(input)
-                    .clear();
-        inputActions.verify(input)
-                    .sendKeys("Ada");
+        inputActions.verify(input).clear();
+        inputActions.verify(input).sendKeys("Ada");
     }
 
     @Test
@@ -120,13 +117,10 @@ class SeleniumBrowserSessionTest {
 
         ArgumentCaptor<Collection<Sequence>> sequences = ArgumentCaptor.forClass(Collection.class);
         verify((Interactive) driver).perform(sequences.capture());
-        Map<String, Object> encoded = sequences.getValue()
-                                               .iterator()
-                                               .next()
-                                               .encode();
+        Map<String, Object> encoded = sequences.getValue().iterator().next().encode();
         List<Map<String, Object>> actions = (List<Map<String, Object>>) encoded.get("actions");
         assertThat(actions).extracting(action -> action.get("type"))
-                           .containsExactly("pointerMove", "pointerDown", "pointerUp");
+                .containsExactly("pointerMove", "pointerDown", "pointerUp");
     }
 
     @ParameterizedTest(name = "{0} is {1}")
@@ -139,10 +133,7 @@ class SeleniumBrowserSessionTest {
 
         ArgumentCaptor<Collection<Sequence>> sequences = ArgumentCaptor.forClass(Collection.class);
         verify((Interactive) driver).perform(sequences.capture());
-        Map<String, Object> encoded = sequences.getValue()
-                                               .iterator()
-                                               .next()
-                                               .encode();
+        Map<String, Object> encoded = sequences.getValue().iterator().next().encode();
         List<Map<String, Object>> actions = (List<Map<String, Object>>) encoded.get("actions");
         assertThat(actions.getFirst().get(coordinate).toString()).isEqualTo(expected);
     }

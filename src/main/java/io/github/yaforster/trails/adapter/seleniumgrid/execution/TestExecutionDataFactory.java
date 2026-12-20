@@ -5,8 +5,8 @@ import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
 import io.github.yaforster.trails.core.EntityMissingException;
 import io.github.yaforster.trails.core.data.TestPlan;
 import io.github.yaforster.trails.core.persisted.PersistedStage;
-import io.github.yaforster.trails.core.test.Browser;
 import io.github.yaforster.trails.core.test.Action;
+import io.github.yaforster.trails.core.test.Browser;
 import io.github.yaforster.trails.core.test.DriverProvider;
 import io.github.yaforster.trails.core.test.TestExecutionData;
 import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
@@ -76,26 +76,23 @@ public final class TestExecutionDataFactory {
     }
 
     private List<WebDriverData> configureRequestedBrowsers(List<Browser> browsers, URL applicationUrl) {
-        return browsers.stream()
-                       .map(browser -> {
-                           DriverProvider provider = drivers.get(browser);
-                           return new WebDriverData(provider, applicationUrl, browser);
-                       })
-                       .toList();
+        return browsers.stream().map(browser -> {
+            DriverProvider provider = drivers.get(browser);
+            return new WebDriverData(provider, applicationUrl, browser);
+        }).toList();
     }
 
     private TestPlan requireExecutablePlan(Long testPlanId) {
         return testPlans.getExecutableTestPlan(testPlanId)
-                        .orElseThrow(() -> new EntityMissingException(
-                                "Test plan with id " + testPlanId + " could not be found."));
+                .orElseThrow(
+                        () -> new EntityMissingException("Test plan with id " + testPlanId + " could not be found."));
     }
 
     private URL resolveBrowserStageUrl(Long applicationId, Long stageId) {
         StageDatabaseService.StageDetails stageDetails = new StageDatabaseService.StageDetails(applicationId, stageId,
                 true);
         PersistedStage stage = stages.getStage(stageDetails)
-                                     .orElseThrow(() -> new EntityMissingException(
-                                             "Stage with id " + stageId + " could not be found."));
+                .orElseThrow(() -> new EntityMissingException("Stage with id " + stageId + " could not be found."));
         String stageUrl = stage.url();
         URI stageUri = URI.create(stageUrl);
         URI browserUri = replaceLoopbackOrigin(stageUri);
@@ -110,14 +107,11 @@ public final class TestExecutionDataFactory {
         // A remote browser's localhost points to its own machine. Replace only the
         // origin and preserve encoded path, query and fragment from the persisted URL.
         String replacementOrigin = base.getScheme() + "://" + base.getRawAuthority();
-        String stagePath = Optional.ofNullable(stageUri.getRawPath())
-                                   .orElse("");
-        String stageQuery = Optional.ofNullable(stageUri.getRawQuery())
-                                    .map(query -> "?" + query)
-                                    .orElse("");
+        String stagePath = Optional.ofNullable(stageUri.getRawPath()).orElse("");
+        String stageQuery = Optional.ofNullable(stageUri.getRawQuery()).map(query -> "?" + query).orElse("");
         String stageFragment = Optional.ofNullable(stageUri.getRawFragment())
-                                       .map(fragment -> "#" + fragment)
-                                       .orElse("");
+                .map(fragment -> "#" + fragment)
+                .orElse("");
         String stageLocation = stagePath + stageQuery + stageFragment;
         URI browserOrigin = URI.create(replacementOrigin);
         return browserOrigin.resolve(stageLocation);

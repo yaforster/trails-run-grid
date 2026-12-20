@@ -141,6 +141,11 @@
                             <include>src/test/java/**/*.java</include>
                         </includes>
 
+                        <removeUnusedImports/>
+                        <forbidWildcardImports/>
+                        <importOrder>
+                            <order>\#,</order>
+                        </importOrder>
                         <eclipse>
                             <version>${spotless-maven-plugin.eclipse.version}</version>
                             <file>${maven.multiModuleProjectDirectory}/format/java-formatter.xml</file>

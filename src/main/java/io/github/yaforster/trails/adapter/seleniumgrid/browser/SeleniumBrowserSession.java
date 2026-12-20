@@ -4,31 +4,30 @@ import io.github.yaforster.trails.adapter.seleniumgrid.browser.download.Selenium
 import io.github.yaforster.trails.core.test.BrowserElementText;
 import io.github.yaforster.trails.core.test.BrowserSession;
 import io.github.yaforster.trails.core.test.FileData;
+import io.github.yaforster.trails.core.test.action.browser.ViewportCoordinates;
+import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDimensions;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMove;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveDirection;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveUnit;
-import io.github.yaforster.trails.core.test.action.browser.ViewportCoordinates;
-import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDimensions;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportResizeOutcome;
 import io.github.yaforster.trails.core.test.action.element.ElementValueSource;
 import io.github.yaforster.trails.core.test.action.element.Locator;
 import io.github.yaforster.trails.core.timing.ExecutionTiming;
 import io.github.yaforster.trails.core.timing.TimedOperation;
-import org.openqa.selenium.JavascriptExecutor;
+import java.time.Duration;
+import java.util.List;
+import java.util.Optional;
 import org.openqa.selenium.Cookie;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Interaction;
 import org.openqa.selenium.interactions.Interactive;
+import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
-
-import java.time.Duration;
-import java.util.List;
-import java.util.Optional;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 /**
  * Adapts a Selenium WebDriver session and its managed downloads to the Trails browser port.
@@ -81,8 +80,7 @@ public class SeleniumBrowserSession implements BrowserSession {
 
     @Override
     public void open(String url) {
-        driver.navigate()
-              .to(url);
+        driver.navigate().to(url);
     }
 
     @Override
@@ -185,10 +183,8 @@ public class SeleniumBrowserSession implements BrowserSession {
 
     @Override
     public Optional<String> cookieValue(String name) {
-        Cookie cookie = driver.manage()
-                              .getCookieNamed(name);
-        return Optional.ofNullable(cookie)
-                       .map(Cookie::getValue);
+        Cookie cookie = driver.manage().getCookieNamed(name);
+        return Optional.ofNullable(cookie).map(Cookie::getValue);
     }
 
     @Override

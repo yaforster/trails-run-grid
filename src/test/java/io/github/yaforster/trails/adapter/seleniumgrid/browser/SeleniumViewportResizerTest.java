@@ -1,11 +1,11 @@
 package io.github.yaforster.trails.adapter.seleniumgrid.browser;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
-import static org.mockito.Mockito.doThrow;
 
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDimensions;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportResizeOutcome;
@@ -28,12 +28,10 @@ class SeleniumViewportResizerTest {
         when(driver.manage()).thenReturn(options);
         when(options.window()).thenReturn(window);
         when(window.getSize()).thenReturn(new Dimension(820, 680));
-        when(((JavascriptExecutor) driver).executeScript(
-                "return [window.innerWidth, window.innerHeight];")).thenReturn(List.of(800, 600))
-                                                                   .thenThrow(new IllegalStateException(
-                                                                           "Measurement disconnected"));
-        doThrow(new IllegalStateException("Resize rejected")).when(window)
-                                                             .setSize(new Dimension(1020, 780));
+        when(((JavascriptExecutor) driver).executeScript("return [window.innerWidth, window.innerHeight];"))
+                .thenReturn(List.of(800, 600))
+                .thenThrow(new IllegalStateException("Measurement disconnected"));
+        doThrow(new IllegalStateException("Resize rejected")).when(window).setSize(new Dimension(1020, 780));
         ViewportDimensions requested = new ViewportDimensions(1000, 700);
 
         ViewportResizeOutcome result = new SeleniumViewportResizer(driver).resize(requested);
@@ -52,8 +50,8 @@ class SeleniumViewportResizerTest {
         when(driver.manage()).thenReturn(options);
         when(options.window()).thenReturn(window);
         when(window.getSize()).thenReturn(new Dimension(820, 680));
-        when(((JavascriptExecutor) driver).executeScript("return [window.innerWidth, window.innerHeight];")).thenReturn(
-                List.of(800, 600), List.of(1000, 700));
+        when(((JavascriptExecutor) driver).executeScript("return [window.innerWidth, window.innerHeight];"))
+                .thenReturn(List.of(800, 600), List.of(1000, 700));
 
         new SeleniumViewportResizer(driver).resize(new ViewportDimensions(1000, 700));
 
@@ -69,14 +67,14 @@ class SeleniumViewportResizerTest {
         when(driver.manage()).thenReturn(options);
         when(options.window()).thenReturn(window);
         when(window.getSize()).thenReturn(new Dimension(820, 680));
-        when(((JavascriptExecutor) driver).executeScript("return [window.innerWidth, window.innerHeight];")).thenReturn(
-                List.of(800, 600), List.of(900, 650));
+        when(((JavascriptExecutor) driver).executeScript("return [window.innerWidth, window.innerHeight];"))
+                .thenReturn(List.of(800, 600), List.of(900, 650));
         ViewportDimensions requested = new ViewportDimensions(1000, 700);
 
         ViewportResizeOutcome result = new SeleniumViewportResizer(driver).resize(requested);
 
-        assertThat(result).isEqualTo(
-                new ViewportResizeOutcome.Failure(requested, Optional.of(new ViewportDimensions(900, 650)),
+        assertThat(result)
+                .isEqualTo(new ViewportResizeOutcome.Failure(requested, Optional.of(new ViewportDimensions(900, 650)),
                         "Browser did not reach requested viewport dimensions after one outer-window resize attempt."));
     }
 }

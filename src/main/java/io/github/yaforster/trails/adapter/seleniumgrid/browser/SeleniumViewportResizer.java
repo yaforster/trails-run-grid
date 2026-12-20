@@ -2,12 +2,11 @@ package io.github.yaforster.trails.adapter.seleniumgrid.browser;
 
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDimensions;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportResizeOutcome;
+import java.util.List;
+import java.util.Optional;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
-
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Trails requests visible-page dimensions, whereas Selenium resizes the outer browser window. Compensates for window
@@ -36,9 +35,7 @@ class SeleniumViewportResizer {
         Optional<ViewportDimensions> initialMeasurement = Optional.of(initial);
         Dimension outerWindow;
         try {
-            outerWindow = driver.manage()
-                                .window()
-                                .getSize();
+            outerWindow = driver.manage().window().getSize();
         } catch (RuntimeException exception) {
             return failure(requested, initialMeasurement, "Could not read current outer window size", exception);
         }
@@ -56,9 +53,7 @@ class SeleniumViewportResizer {
     private ViewportResizeOutcome resizeWindowAndVerifyViewport(ViewportDimensions requested,
             ViewportDimensions initial, Dimension targetOuterWindow) {
         try {
-            driver.manage()
-                  .window()
-                  .setSize(targetOuterWindow);
+            driver.manage().window().setSize(targetOuterWindow);
         } catch (RuntimeException exception) {
             return reportResizeFailureWithLatestMeasurement(requested, initial, exception);
         }

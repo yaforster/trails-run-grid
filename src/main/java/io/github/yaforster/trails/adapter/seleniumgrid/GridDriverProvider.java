@@ -17,8 +17,8 @@ import org.openqa.selenium.PageLoadStrategy;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeOptions;
-import org.openqa.selenium.remote.CapabilityType;
 import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.remote.CapabilityType;
 import org.openqa.selenium.remote.LocalFileDetector;
 import org.openqa.selenium.remote.RemoteWebDriver;
 
@@ -69,8 +69,7 @@ final class GridDriverProvider implements DriverProvider {
 
     private URL gridEndpoint() {
         try {
-            return properties.gridUrl()
-                             .toURL();
+            return properties.gridUrl().toURL();
         } catch (MalformedURLException exception) {
             throw new IllegalStateException("Selenium Grid URL cannot initialize a browser session", exception);
         }

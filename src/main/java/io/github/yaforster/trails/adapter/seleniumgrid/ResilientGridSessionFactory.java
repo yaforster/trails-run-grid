@@ -9,8 +9,8 @@ import io.github.yaforster.trails.core.test.Browser;
 import java.net.URL;
 import java.time.Duration;
 import java.util.EnumMap;
-import java.util.Map;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Supplier;
 import org.openqa.selenium.Capabilities;
 import org.openqa.selenium.remote.RemoteWebDriver;
@@ -81,25 +81,21 @@ final class ResilientGridSessionFactory {
 
     private Retry createSessionRetry(String resilienceId) {
         int maxAttempts = properties.sessionMaxAttempts();
-        RetryConfig retryConfig = RetryConfig.custom()
-                                             .maxAttempts(maxAttempts)
-                                             .waitDuration(Duration.ZERO)
-                                             .build();
+        RetryConfig retryConfig = RetryConfig.custom().maxAttempts(maxAttempts).waitDuration(Duration.ZERO).build();
         return Retry.of(resilienceId, retryConfig);
     }
 
     private Bulkhead createAdmissionLimit(String resilienceId) {
         int maximumConcurrentCreations = properties.maximumConcurrentSessions();
         BulkheadConfig admissionConfig = BulkheadConfig.custom()
-                                                       .maxConcurrentCalls(maximumConcurrentCreations)
-                                                       .maxWaitDuration(Duration.ZERO)
-                                                       .build();
+                .maxConcurrentCalls(maximumConcurrentCreations)
+                .maxWaitDuration(Duration.ZERO)
+                .build();
         return Bulkhead.of(resilienceId, admissionConfig);
     }
 
     private static String buildId(Browser browser) {
-        String browserName = browser.name()
-                                    .toLowerCase(Locale.ROOT);
+        String browserName = browser.name().toLowerCase(Locale.ROOT);
         return "selenium-grid-" + browserName;
     }
 

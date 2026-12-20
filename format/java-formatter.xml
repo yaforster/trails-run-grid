@@ -20,11 +20,14 @@
                 value="2"/>
 
         <!-- Line lengths -->
-        <!-- Force subsequent chained calls onto separate lines, aligned with the first selector.
-             83 = force (1) + indent on column (2) + wrap next per line (80). -->
-        <setting
-                id="org.eclipse.jdt.core.formatter.alignment_for_selector_in_method_invocation"
-                value="83"/>
+        <!-- Wrap method chains only when the line width requires it, using continuation indentation. -->
+        <setting id="org.eclipse.jdt.core.formatter.alignment_for_selector_in_method_invocation" value="80"/>
+        <setting id="org.eclipse.jdt.core.formatter.wrap_outer_expressions_when_nested" value="true"/>
+        <setting id="org.eclipse.jdt.core.formatter.alignment_for_arguments_in_method_invocation" value="16"/>
+        <setting id="org.eclipse.jdt.core.formatter.alignment_for_parameters_in_method_declaration" value="16"/>
+        <setting id="org.eclipse.jdt.core.formatter.alignment_for_record_components" value="16"/>
+        <setting id="org.eclipse.jdt.core.formatter.wrap_before_binary_operator" value="true"/>
+        <setting id="org.eclipse.jdt.core.formatter.wrap_before_assignment_operator" value="false"/>
 
         <!-- Force one enum constant per line, including constants with arguments. -->
         <setting
@@ -49,6 +52,10 @@
                 id="org.eclipse.jdt.core.formatter.brace_position_for_block"
                 value="end_of_line"/>
 
+        <!-- Keep lambda bodies and empty records compact. -->
+        <setting id="org.eclipse.jdt.core.formatter.brace_position_for_lambda_body" value="end_of_line"/>
+        <setting id="org.eclipse.jdt.core.formatter.brace_position_for_record_declaration" value="end_of_line"/>
+        <setting id="org.eclipse.jdt.core.formatter.keep_record_declaration_on_one_line" value="one_line_if_empty"/>
         <!-- Compact empty blocks -->
         <setting
                 id="org.eclipse.jdt.core.formatter.keep_method_body_on_one_line"

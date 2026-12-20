@@ -1,11 +1,10 @@
 package io.github.yaforster.trails.adapter.seleniumgrid.browser.download;
 
-import org.openqa.selenium.HasDownloads;
-
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import org.openqa.selenium.HasDownloads;
 
 /**
  * A Grid listing alone does not establish that a download has finished. Tracks unchanged metadata across three nonempty
@@ -21,14 +20,10 @@ final class DownloadStabilityTracker {
 
     Optional<List<DownloadSnapshot>> observe(List<HasDownloads.DownloadedFile> files) {
         Comparator<DownloadSnapshot> byFileName = Comparator.comparing(DownloadSnapshot::name);
-        List<DownloadSnapshot> artifacts = files.stream()
-                                                .map(DownloadSnapshot::from)
-                                                .filter(file -> {
-                                                    String fileName = file.name();
-                                                    return !DownloadFileNamePolicy.isTemporaryBrowserFile(fileName);
-                                                })
-                                                .sorted(byFileName)
-                                                .toList();
+        List<DownloadSnapshot> artifacts = files.stream().map(DownloadSnapshot::from).filter(file -> {
+            String fileName = file.name();
+            return !DownloadFileNamePolicy.isTemporaryBrowserFile(fileName);
+        }).sorted(byFileName).toList();
         return observeSnapshots(artifacts);
     }
 

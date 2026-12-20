@@ -71,8 +71,7 @@ final class PdfTextMatchLocator extends PDFTextStripper {
     private List<PositionedCharacter> indexSearchableCharacters(List<TextPosition> positions) {
         List<PositionedCharacter> characters = new ArrayList<>();
         for (TextPosition position : positions) {
-            for (char character : position.getUnicode()
-                                          .toCharArray()) {
+            for (char character : position.getUnicode().toCharArray()) {
                 if (!Character.isWhitespace(character)) {
                     char normalizedCharacter = normalizeCase(character);
                     PositionedCharacter positionedCharacter = new PositionedCharacter(normalizedCharacter, position);

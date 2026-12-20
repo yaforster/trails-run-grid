@@ -37,10 +37,8 @@ class TestExecutionDataFactoryTest {
         TestPlanRunDefinition definition = new TestPlanRunDefinition(34L, List.of(Browser.CHROME));
         TestExecutionData execution = factory.executionData(definition);
 
-        assertThat(execution.webDrivers()
-                            .getFirst()
-                            .webAppURL()
-                            .toString()).isEqualTo("http://trails-server:8080/shop?cart=1#pay");
+        assertThat(execution.webDrivers().getFirst().webAppURL().toString())
+                .isEqualTo("http://trails-server:8080/shop?cart=1#pay");
     }
 
     @Test
@@ -50,8 +48,8 @@ class TestExecutionDataFactoryTest {
         StageDatabaseService stages = mock();
         TestPlan plan = new TestPlan(34L, 12L, 23L, "Checkout", List.of());
         when(plans.getExecutableTestPlan(34L)).thenReturn(Optional.of(plan));
-        when(stages.getStage(new StageDatabaseService.StageDetails(12L, 23L, true))).thenReturn(
-                Optional.of(new PersistedStage(23L, 12L, "External", "https://example.test/shop")));
+        when(stages.getStage(new StageDatabaseService.StageDetails(12L, 23L, true)))
+                .thenReturn(Optional.of(new PersistedStage(23L, 12L, "External", "https://example.test/shop")));
 
         DriverProvider unavailable = () -> Optional.empty();
         Optional<URI> browserBaseUrl = Optional.of(URI.create("http://trails-server:8080"));
@@ -60,10 +58,7 @@ class TestExecutionDataFactoryTest {
         TestPlanRunDefinition definition = new TestPlanRunDefinition(34L, List.of(Browser.FIREFOX));
         TestExecutionData execution = factory.executionData(definition);
 
-        assertThat(execution.webDrivers()
-                            .getFirst()
-                            .webAppURL()
-                            .toString()).isEqualTo("https://example.test/shop");
+        assertThat(execution.webDrivers().getFirst().webAppURL().toString()).isEqualTo("https://example.test/shop");
     }
 
 }

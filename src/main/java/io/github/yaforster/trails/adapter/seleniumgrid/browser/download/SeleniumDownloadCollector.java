@@ -1,18 +1,17 @@
 package io.github.yaforster.trails.adapter.seleniumgrid.browser.download;
 
 import io.github.yaforster.trails.core.test.FileData;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 import org.openqa.selenium.HasDownloads;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.time.Duration;
-import java.util.Collections;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Combines Grid metadata polling with artifact retrieval so Trails receives collected bytes rather than a remote file

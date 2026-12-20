@@ -1,9 +1,9 @@
 package io.github.yaforster.trails.adapter.seleniumgrid;
 
 import io.github.yaforster.trails.adapter.seleniumgrid.execution.TestExecutionDataFactory;
-import io.github.yaforster.trails.app.services.WebdriverConfigurationFactory;
-import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
+import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
+import io.github.yaforster.trails.app.services.WebdriverConfigurationFactory;
 import io.github.yaforster.trails.core.test.DriverProvider;
 import io.github.yaforster.trails.core.test.TestExecutionData;
 import io.github.yaforster.trails.core.test.TestPlanRunDefinition;

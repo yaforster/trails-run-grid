@@ -39,11 +39,8 @@ class AriaComboboxSelectTest {
         WebElement element = mock();
         when(element.getTagName()).thenReturn("div");
 
-        assertThatThrownBy(
-                () -> new AriaComboboxSelect(driver).select(element, "Germany"))
-                                                                                .isInstanceOf(
-                                                                                        NoSuchElementException.class)
-                                                                                .hasMessageContaining(
-                                                                                        "No supported select control");
+        assertThatThrownBy(() -> new AriaComboboxSelect(driver).select(element, "Germany"))
+                .isInstanceOf(NoSuchElementException.class)
+                .hasMessageContaining("No supported select control");
     }
 }

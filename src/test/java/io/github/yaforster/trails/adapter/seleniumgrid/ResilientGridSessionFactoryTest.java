@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
 import io.github.resilience4j.bulkhead.BulkheadFullException;
-
 import io.github.yaforster.trails.core.test.Browser;
 import java.net.URI;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -22,8 +21,8 @@ class ResilientGridSessionFactoryTest {
         ResilientGridSessionFactory sessions = new ResilientGridSessionFactory(properties);
         RemoteWebDriver driver = mock();
 
-        assertThatThrownBy(() -> sessions.create(Browser.CHROME,
-                () -> sessions.create(Browser.CHROME, () -> driver))).isInstanceOf(BulkheadFullException.class);
+        assertThatThrownBy(() -> sessions.create(Browser.CHROME, () -> sessions.create(Browser.CHROME, () -> driver)))
+                .isInstanceOf(BulkheadFullException.class);
     }
 
     @Test

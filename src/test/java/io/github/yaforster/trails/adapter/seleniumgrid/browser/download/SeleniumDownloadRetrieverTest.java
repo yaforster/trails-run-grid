@@ -28,7 +28,7 @@ class SeleniumDownloadRetrieverTest {
     void shouldReturnNoArtifactWhenTransferFails() throws Exception {
         HasDownloads downloads = mock();
         doThrow(new IOException("Grid transfer interrupted")).when(downloads)
-                                                             .downloadFile(eq("invoice.pdf"), any(Path.class));
+                .downloadFile(eq("invoice.pdf"), any(Path.class));
         SeleniumDownloadRetriever retriever = new SeleniumDownloadRetriever(downloads);
 
         Optional<FileData> artifact = retriever.retrieve("invoice.pdf");
@@ -42,8 +42,7 @@ class SeleniumDownloadRetrieverTest {
     void shouldLogTransferFailure(CapturedOutput output) throws Exception {
         HasDownloads downloads = mock();
         IOException transferFailure = new IOException("Grid transfer interrupted");
-        doThrow(transferFailure).when(downloads)
-                                .downloadFile(eq("invoice.pdf"), any(Path.class));
+        doThrow(transferFailure).when(downloads).downloadFile(eq("invoice.pdf"), any(Path.class));
         SeleniumDownloadRetriever retriever = new SeleniumDownloadRetriever(downloads);
 
         retriever.retrieve("invoice.pdf");
@@ -61,13 +60,11 @@ class SeleniumDownloadRetrieverTest {
             Path directory = invocation.getArgument(1);
             Files.write(directory.resolve("invoice.pdf"), new byte[]{1, 2, 3});
             return null;
-        }).when(downloads)
-          .downloadFile(eq("invoice.pdf.part"), any(Path.class));
+        }).when(downloads).downloadFile(eq("invoice.pdf.part"), any(Path.class));
 
         Optional<FileData> result = new SeleniumDownloadRetriever(downloads).retrieve("invoice.pdf.part");
 
-        assertThat(result).map(FileData::fileName)
-                          .contains("invoice.pdf");
+        assertThat(result).map(FileData::fileName).contains("invoice.pdf");
     }
 
     @Test
@@ -78,13 +75,11 @@ class SeleniumDownloadRetrieverTest {
             Path directory = invocation.getArgument(1);
             Files.write(directory.resolve("invoice.pdf"), new byte[]{1, 2, 3});
             return null;
-        }).when(downloads)
-          .downloadFile(eq("invoice.pdf.part"), any(Path.class));
+        }).when(downloads).downloadFile(eq("invoice.pdf.part"), any(Path.class));
 
         Optional<FileData> result = new SeleniumDownloadRetriever(downloads).retrieve("invoice.pdf.part");
 
-        byte[] content = result.orElseThrow()
-                               .content();
+        byte[] content = result.orElseThrow().content();
         assertThat(content).containsExactly(1, 2, 3);
     }
 
@@ -96,12 +91,9 @@ class SeleniumDownloadRetrieverTest {
         doAnswer(invocation -> {
             Path directory = invocation.getArgument(1);
             transferDirectory.set(directory);
-            Files.writeString(Files.createDirectory(directory.resolve("nested"))
-                                   .resolve("partial"),
-                    "partial");
+            Files.writeString(Files.createDirectory(directory.resolve("nested")).resolve("partial"), "partial");
             throw new IOException("Connection interrupted");
-        }).when(downloads)
-          .downloadFile(eq("invoice.pdf"), any(Path.class));
+        }).when(downloads).downloadFile(eq("invoice.pdf"), any(Path.class));
 
         new SeleniumDownloadRetriever(downloads).retrieve("invoice.pdf");
 

@@ -29,8 +29,8 @@ class GridDriverProviderTest {
     void shouldUseEagerNavigationByDefaultForEveryBrowser(Browser browser) {
         Capabilities capabilities = GridDriverProvider.browserCapabilities(browser);
 
-        assertThat(capabilities.getCapability(CapabilityType.PAGE_LOAD_STRATEGY)).isEqualTo(
-                PageLoadStrategy.EAGER.toString());
+        assertThat(capabilities.getCapability(CapabilityType.PAGE_LOAD_STRATEGY))
+                .isEqualTo(PageLoadStrategy.EAGER.toString());
     }
 
     @ParameterizedTest
@@ -39,8 +39,8 @@ class GridDriverProviderTest {
     void shouldDeferNavigationUntilTheFirstConfiguredWait_whenRequested(Browser browser) {
         Capabilities capabilities = GridDriverProvider.browserCapabilities(browser, true);
 
-        assertThat(capabilities.getCapability(CapabilityType.PAGE_LOAD_STRATEGY)).isEqualTo(
-                PageLoadStrategy.NONE.toString());
+        assertThat(capabilities.getCapability(CapabilityType.PAGE_LOAD_STRATEGY))
+                .isEqualTo(PageLoadStrategy.NONE.toString());
     }
 
     @Test

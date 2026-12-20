@@ -5,12 +5,6 @@ import io.github.yaforster.trails.core.test.action.document.DocumentExecution;
 import io.github.yaforster.trails.core.test.action.document.DocumentTextExtractionException;
 import io.github.yaforster.trails.core.test.action.document.ExtractedDocumentContent;
 import io.github.yaforster.trails.core.test.action.document.PdfVisualProof;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.rendering.ImageType;
-import org.apache.pdfbox.rendering.PDFRenderer;
-import org.apache.pdfbox.text.PDFTextStripper;
-
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -18,6 +12,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Locale;
 import java.util.Optional;
+import javax.imageio.ImageIO;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.rendering.ImageType;
+import org.apache.pdfbox.rendering.PDFRenderer;
+import org.apache.pdfbox.text.PDFTextStripper;
 
 /**
  * Supplies downloaded-document inspection that Selenium does not provide. Combines PDFBox text extraction and page
@@ -35,8 +34,7 @@ public class PdfBoxDocumentExecution implements DocumentExecution {
     @Override
     public boolean isPdf(FileData file) {
         String fileName = file.fileName();
-        if (fileName != null && fileName.toLowerCase(Locale.ROOT)
-                                        .endsWith(".pdf")) {
+        if (fileName != null && fileName.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
             return true;
         }
 

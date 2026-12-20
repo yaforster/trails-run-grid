@@ -52,8 +52,7 @@ public final class BrowserExecutionFactory {
                     deferInitialDocumentParsing);
             return Optional.of(execution);
         } catch (RuntimeException exception) {
-            String failureType = exception.getClass()
-                                          .getSimpleName();
+            String failureType = exception.getClass().getSimpleName();
             LOGGER.warn("{} WebDriver session initialization failed: {}", sessionDescription, failureType);
             return Optional.empty();
         }

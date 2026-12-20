@@ -3,13 +3,12 @@ package io.github.yaforster.trails.adapter.seleniumgrid.browser;
 import io.github.yaforster.trails.core.test.BrowserElementText;
 import io.github.yaforster.trails.core.test.action.element.ElementValueSource;
 import io.github.yaforster.trails.core.test.action.element.Locator;
+import io.micrometer.common.util.StringUtils;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-
-import io.micrometer.common.util.StringUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.StaleElementReferenceException;
@@ -66,8 +65,7 @@ final class SeleniumElementInteractions {
     BrowserElementText readText(Locator locator) {
         return withCurrentElement(locator, element -> {
             String description = describeElement(element);
-            String normalizedText = element.getText()
-                                           .toLowerCase();
+            String normalizedText = element.getText().toLowerCase();
             return new BrowserElementText(description, normalizedText);
         });
     }
@@ -95,15 +93,13 @@ final class SeleniumElementInteractions {
     }
 
     private String clickControl(ResolvedControl control) {
-        control.element()
-               .click();
+        control.element().click();
         return control.tagName();
     }
 
     private void prepareInput(ResolvedControl control, boolean clearBeforeTyping, long delayAfterClearMillis) {
         if (clearBeforeTyping) {
-            control.element()
-                   .clear();
+            control.element().clear();
             // Some pages react to clearing by updating the input. Respect the action's
             // configured pause before sending the replacement text.
             waitForInputToSettle(delayAfterClearMillis);
@@ -111,8 +107,7 @@ final class SeleniumElementInteractions {
     }
 
     private String enterText(ResolvedControl control, String value) {
-        control.element()
-               .sendKeys(value);
+        control.element().sendKeys(value);
         return control.tagName();
     }
 
@@ -168,9 +163,9 @@ final class SeleniumElementInteractions {
             }
         }
         Optional<WebElement> childControl = element.findElements(CHILD_CONTROLS)
-                                                   .stream()
-                                                   .filter(this::isUsable)
-                                                   .findFirst();
+                .stream()
+                .filter(this::isUsable)
+                .findFirst();
         if (childControl.isPresent()) {
             WebElement child = childControl.get();
             String description = describeElement(child);
@@ -205,8 +200,7 @@ final class SeleniumElementInteractions {
         return StringUtils.isBlank(tagName) ? "Element" : tagName;
     }
 
-    private record ResolvedControl(WebElement element, String tagName) {
-    }
+    private record ResolvedControl(WebElement element, String tagName) {}
 
     private void waitForInputToSettle(long delayMillis) {
         if (delayMillis <= 0) {
@@ -215,8 +209,7 @@ final class SeleniumElementInteractions {
         try {
             Thread.sleep(delayMillis);
         } catch (InterruptedException exception) {
-            Thread.currentThread()
-                  .interrupt();
+            Thread.currentThread().interrupt();
             throw new IllegalStateException("Typing action was interrupted while waiting after clearing the input.",
                     exception);
         }

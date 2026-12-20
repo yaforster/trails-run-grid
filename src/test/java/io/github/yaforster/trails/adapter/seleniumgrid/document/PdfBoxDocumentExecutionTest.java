@@ -8,11 +8,11 @@ import io.github.yaforster.trails.core.test.action.document.DocumentTextExtracti
 import io.github.yaforster.trails.core.test.action.document.PdfVisualProof;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
 import javax.imageio.ImageIO;
-import java.io.ByteArrayOutputStream;
-import java.nio.charset.StandardCharsets;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -53,8 +53,7 @@ class PdfBoxDocumentExecutionTest {
             pdf = output.toByteArray();
         }
         FileData file = new FileData(pdf, "download");
-        String text = documents.extract(file)
-                               .text();
+        String text = documents.extract(file).text();
 
         assertThat(text.trim()).isEqualTo("Invoice total 42");
     }
@@ -82,7 +81,7 @@ class PdfBoxDocumentExecutionTest {
         FileData file = new FileData(pdf, "invoice.pdf");
 
         PdfVisualProof proof = new PdfBoxDocumentExecution().renderPdfProof(file, "INVOICEtotal42", false)
-                                                            .orElseThrow();
+                .orElseThrow();
 
         assertThat(proof.pageNumber()).isEqualTo(2);
     }
@@ -108,16 +107,13 @@ class PdfBoxDocumentExecutionTest {
             pdf = output.toByteArray();
         }
         FileData file = new FileData(pdf, "invoice.pdf");
-        PdfVisualProof proof = new PdfBoxDocumentExecution().renderPdfProof(file, "total", true)
-                                                            .orElseThrow();
+        PdfVisualProof proof = new PdfBoxDocumentExecution().renderPdfProof(file, "total", true).orElseThrow();
 
-        byte[] imageBytes = Base64.getDecoder()
-                                  .decode(proof.pageImageBase64());
+        byte[] imageBytes = Base64.getDecoder().decode(proof.pageImageBase64());
         ByteArrayInputStream imageStream = new ByteArrayInputStream(imageBytes);
         BufferedImage image = ImageIO.read(imageStream);
 
-        assertThat(image).extracting(BufferedImage::getWidth, BufferedImage::getHeight)
-                         .containsExactly(1275, 1649);
+        assertThat(image).extracting(BufferedImage::getWidth, BufferedImage::getHeight).containsExactly(1275, 1649);
     }
 
     @Test
@@ -150,9 +146,9 @@ class PdfBoxDocumentExecutionTest {
     void shouldRejectMalformedPdf_whenExtractingText() {
         FileData file = new FileData("%PDF-invalid".getBytes(StandardCharsets.US_ASCII), "invoice.pdf");
 
-        assertThatThrownBy(
-                () -> new PdfBoxDocumentExecution().extract(file)).isInstanceOf(DocumentTextExtractionException.class)
-                                                                  .hasMessage("The PDF document could not be parsed.");
+        assertThatThrownBy(() -> new PdfBoxDocumentExecution().extract(file))
+                .isInstanceOf(DocumentTextExtractionException.class)
+                .hasMessage("The PDF document could not be parsed.");
     }
 
 }

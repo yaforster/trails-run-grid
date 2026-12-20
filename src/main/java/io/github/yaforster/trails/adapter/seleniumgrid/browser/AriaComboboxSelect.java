@@ -1,14 +1,13 @@
 package io.github.yaforster.trails.adapter.seleniumgrid.browser;
 
+import java.time.Duration;
+import java.util.Optional;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.WebDriverWait;
-
-import java.time.Duration;
-import java.util.Optional;
 
 /**
  * Supplies click-and-wait selection for custom comboboxes, which Selenium's native HTML select support cannot handle.
@@ -51,13 +50,13 @@ final class AriaComboboxSelect {
 
     private boolean selectOptionIfVisible(String label) {
         Optional<WebElement> matchingOption = driver.findElements(OPTION)
-                                                    .stream()
-                                                    .filter(WebElement::isDisplayed)
-                                                    .filter(option -> {
-                                                        String optionText = option.getText();
-                                                        return label.equals(optionText);
-                                                    })
-                                                    .findFirst();
+                .stream()
+                .filter(WebElement::isDisplayed)
+                .filter(option -> {
+                    String optionText = option.getText();
+                    return label.equals(optionText);
+                })
+                .findFirst();
         if (matchingOption.isEmpty()) {
             return false;
         }

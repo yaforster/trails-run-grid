@@ -1,16 +1,15 @@
 package io.github.yaforster.trails.adapter.seleniumgrid.browser.download;
 
 import io.github.yaforster.trails.core.test.FileData;
-import org.openqa.selenium.HasDownloads;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.stream.Stream;
+import org.openqa.selenium.HasDownloads;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Bridges Selenium's directory-based download transfer to Trails' in-memory artifacts. Owns temporary local storage and
@@ -54,9 +53,9 @@ final class SeleniumDownloadRetriever {
     private Optional<FileData> readMatchingDownload(Path directory, String fileName) throws IOException {
         try (Stream<Path> paths = Files.walk(directory)) {
             return paths.filter(Files::isRegularFile)
-                        .filter(path -> DownloadFileNamePolicy.matches(path, fileName))
-                        .findFirst()
-                        .map(this::readArtifact);
+                    .filter(path -> DownloadFileNamePolicy.matches(path, fileName))
+                    .findFirst()
+                    .map(this::readArtifact);
         }
     }
 
@@ -73,10 +72,8 @@ final class SeleniumDownloadRetriever {
     private void removeTemporaryDownload(Path directory) {
         try (Stream<Path> paths = Files.walk(directory)) {
             // Children must be removed before their containing directories can be deleted.
-            Comparator<Path> deepestPathsFirst = Comparator.comparingInt(Path::getNameCount)
-                                                           .reversed();
-            paths.sorted(deepestPathsFirst)
-                 .forEach(this::deleteIfAccessible);
+            Comparator<Path> deepestPathsFirst = Comparator.comparingInt(Path::getNameCount).reversed();
+            paths.sorted(deepestPathsFirst).forEach(this::deleteIfAccessible);
         } catch (IOException exception) {
             // Cleanup is best effort and must not discard an already collected artifact.
             LOGGER.warn("Could not inspect temporary Grid download storage for cleanup; files may remain.", exception);

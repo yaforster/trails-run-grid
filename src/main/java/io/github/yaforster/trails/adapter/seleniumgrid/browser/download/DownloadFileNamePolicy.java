@@ -18,15 +18,13 @@ final class DownloadFileNamePolicy {
     }
 
     static boolean matches(Path path, String reportedName) {
-        String name = path.getFileName()
-                          .toString();
+        String name = path.getFileName().toString();
         String finalizedReportedName = finalizedName(reportedName);
         return name.equals(reportedName) || name.equals(finalizedReportedName);
     }
 
     static String artifactName(Path path) {
-        String fileName = path.getFileName()
-                              .toString();
+        String fileName = path.getFileName().toString();
         return finalizedName(fileName);
     }
 
